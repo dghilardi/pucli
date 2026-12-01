@@ -1,6 +1,6 @@
 [package]
 name = "pucli"
-version = "0.7.0"
+version = "0.7.1"
 edition = "2021"
 authors = ["Davide Ghilardi <dghila@d71.dev>"]
 description = "Simple pulsar cli"
@@ -10,14 +10,14 @@ license = "MIT"
 readme = "README.md"
 
 [dependencies]
-env_logger = "^0.11.10"
-log = "^0.4.14"
-uuid = { version = "^1.23.1", features = ["v4"] }
+env_logger = "^0.11.12"
+log = "^0.4.35"
+uuid = { version = "^1.29.3", features = ["v4"] }
 
-ctrlc = { version = "3.2.1", features = ["termination"] }
+ctrlc = { version = "3.5.3", features = ["termination"] }
 
-anyhow = "^1.0.53"
-clap = { version = "^4.6.1", features = ["derive"] }
-tokio = { version = "^1.16.1", features = ["rt", "macros"] }
-futures = "^0.3.19"
-pulsar = "6.1.0"
+anyhow = "^1.0.105"
+clap = { version = "^4.6.10", features = ["derive"] }
+tokio = { version = "^1.54.1", features = ["rt", "macros"] }
+futures = "^0.3.34"
+pulsar = { version = "6.9.1", default-features = false, features = ["compression", "tokio-runtime"] }
