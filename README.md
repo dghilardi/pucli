@@ -48,7 +48,7 @@ pucli pub -t orders -m '{"id": 101, "status": "paid"}'
 
 ## Connection options (global)
 
-These options can be used with both `pub` and `sub`:
+Place these options before `pub` or `sub`.
 
 - `-a, --address <ADDRESS>`: Pulsar broker URL (default: `pulsar://127.0.0.1:6650`)
 - `-t, --token <TOKEN>`: authentication token
@@ -61,25 +61,17 @@ pucli --address pulsar://pulsar.example.com:6650 --token "$PULSAR_TOKEN" pub -t 
 
 ## Publish command
 
-`pucli pub` publishes one or multiple messages to a topic.
-
-Key options:
-
 - `-t, --topic <TOPIC>`: destination topic (required)
 - `-m, --message <MESSAGE>`: single message payload
 - `-b, --bundle-file <FILE>`: file with one message per line
 - `-r, --repeat <N>`: repeat the message set `N` times
-- `-c, --connections <N>`: number of producers used in parallel
+- `-c, --connections <N>`: maximum number of parallel producers
 - `--delay-ms <MS>`: apply a fixed delivery delay (milliseconds) to each message
-- `--delay-step-ms <MS>`: add progressive delay per message index (milliseconds)
+- `--delay-step-ms <MS>`: increase the delay by this many milliseconds for each successive message sent by a producer
 - `-n, --name <NAME>`: producer name prefix
 - `--meta <KEY=VALUE>`: producer metadata (repeatable)
 
-Notes:
-
-- If `--bundle-file` is set, its lines are used as messages.
-- If `--bundle-file` is not set, `--message` is used.
-- If neither is set, no messages are sent.
+Provide `--bundle-file` or `--message` to send messages. If you provide both, the file takes precedence.
 
 Examples:
 
@@ -99,26 +91,19 @@ pucli pub -t test -m '{"event":"delayed"}' -r 300 --delay-ms 5000 --delay-step-m
 
 ## Subscribe command
 
-`pucli sub` consumes messages and forwards each payload to a command via `stdin`.
-
-Key options:
-
 - `-t, --topic <TOPIC>`: source topic (required)
 - `-s, --subscription <SUBSCRIPTION>`: subscription name (required)
 - `-m, --mode <MODE>`: `exclusive|shared|failover|key-shared` (default: `exclusive`)
-- `-o, --once`: spawn the callback command only once and keep piping messages to it
+- `-o, --once`: reuse one callback process for all messages (default: one process per message)
 - `-n, --new-line`: append newline (`\n`) to each payload before writing to callback stdin
-- `--ephemeral`: create a non-durable subscription (useful for troubleshooting sessions)
+- `--ephemeral`: create a non-durable subscription that disappears when the consumer disconnects
 - `--unsubscribe-on-exit`: explicitly unsubscribe on graceful shutdown (`Ctrl-C`)
 - `--meta <KEY=VALUE>`: consumer metadata (repeatable)
-- `<command>...`: callback command and args (required, after `--`)
+- `<command>...`: required callback command and arguments. Use `--` to separate them from `pucli` options.
 
 Examples:
 
 ```bash
-# pretty-print JSON payloads
-pucli sub -t test -s test -- jq .
-
 # keep a single process alive and feed all messages to it
 pucli sub -t test -s parser -o -n -- python3 parser.py
 
@@ -126,11 +111,6 @@ pucli sub -t test -s parser -o -n -- python3 parser.py
 pucli sub -t test -s workers -m shared -- cat
 ```
 
-## Behavior notes
+### Message acknowledgments
 
-- On `Ctrl-C`, the subscriber stops gracefully.
-- With `--ephemeral`, the subscription is non-durable and is not kept after consumer disconnect.
-- With `--unsubscribe-on-exit`, `pucli` unsubscribes on graceful shutdown.
-- Message ack/nack is based on callback execution success:
-  - ack when command execution succeeds
-  - nack when command execution fails
+By default, `pucli` acknowledges a message after writing its payload and waiting for the callback to exit, regardless of its exit code. With `--once`, it acknowledges each message after writing and flushing it to the shared process. An error in these operations triggers a negative acknowledgment.
