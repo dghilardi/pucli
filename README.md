@@ -17,18 +17,33 @@ It is useful for local testing, smoke checks, and simple event-driven scripts.
 cargo install pucli
 ```
 
-## Quick examples
+## Terminal demo
 
-Publish a single JSON payload:
+`pucli pub` publishes order events on the left. On the right, `pucli sub` receives them from the same Pulsar topic and pipes each payload to `jq`.
+
+![Split terminal showing pucli publishing two order events and a subscriber printing them with jq](assets/terminal-demo.gif)
+
+Replay the [Asciinema recording](assets/terminal-demo.cast) from this repository with `asciinema play assets/terminal-demo.cast`.
+
+To try it locally, start a standalone Pulsar broker and wait for its logs to say `messaging service is ready`.
 
 ```bash
-pucli pub -t test -m '{"hello":"world"}'
+docker run --rm --name pucli-demo -p 127.0.0.1:6650:6650 \
+  apachepulsar/pulsar:3.3.2 bin/pulsar standalone \
+  --advertised-address 127.0.0.1 --no-functions-worker
 ```
 
-Subscribe and process payloads with `jq`:
+In another terminal, start the subscriber with `jq` installed.
 
 ```bash
-pucli sub -t test -s test -- jq '.hello'
+pucli sub -t orders -s demo -- jq -c .
+```
+
+Publish from a third terminal.
+
+```bash
+pucli pub -t orders -m '{"id": 101, "status": "created"}'
+pucli pub -t orders -m '{"id": 101, "status": "paid"}'
 ```
 
 ## Connection options (global)
