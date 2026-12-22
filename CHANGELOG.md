@@ -11,4 +11,4 @@
 
 - Updated the crate description, search metadata, and links to the site and command reference.
 - Scoped the published package to crate files and included the MIT license text.
-- Updated the `ctrlc`, `env_logger`, and `tokio` dependencies.
+- Updated `ctrlc`, `env_logger`, and `tokio` and replaced yanked transitive versions.
