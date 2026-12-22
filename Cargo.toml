@@ -11,6 +11,7 @@ repository = "https://github.com/dghilardi/pucli"
 documentation = "https://dghilardi.github.io/pucli/docs/"
 license = "MIT"
 readme = "README.md"
+include = ["/src/", "/LICENSE", "/README.md", "/CHANGELOG.md", "/assets/logo.png", "/assets/terminal-demo.gif", "/assets/terminal-demo.cast"]
 
 [dependencies]
 env_logger = "^0.11.13"
