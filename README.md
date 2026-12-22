@@ -7,6 +7,8 @@
 [![Tests](https://github.com/dghilardi/pucli/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/dghilardi/pucli/actions/workflows/tests.yml)
 [![Crates.io version](https://img.shields.io/crates/v/pucli.svg)](https://crates.io/crates/pucli)
 
+[Website and command reference](https://dghilardi.github.io/pucli/)
+
 ## Terminal demo
 
 `pucli pub` publishes order events on the left. On the right, `pucli sub` receives them from the same Pulsar topic and pipes each payload to `jq`.
