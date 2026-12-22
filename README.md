@@ -1,21 +1,11 @@
 # pucli
-![pucli logo](assets/logo.png)
-[![Test Status](https://github.com/dghilardi/pucli/workflows/Tests/badge.svg?event=push)](https://github.com/dghilardi/pucli/actions)
-[![Crate](https://img.shields.io/crates/v/pucli.svg)](https://crates.io/crates/pucli)
-[![API](https://docs.rs/pucli/badge.svg)](https://docs.rs/pucli)
 
-`pucli` is a small command-line utility for Apache Pulsar focused on two workflows:
+<img src="assets/logo.png" width="128" height="128" alt="pucli mascot">
 
-1. publish one or more messages to a topic
-2. subscribe to a topic and pipe each message payload to a shell command
+`pucli` is a small Apache Pulsar CLI for local testing, smoke checks, and event-driven scripts. Publish messages to a topic or subscribe and pipe each payload to a shell command.
 
-It is useful for local testing, smoke checks, and simple event-driven scripts.
-
-## Install
-
-```bash
-cargo install pucli
-```
+[![Tests](https://github.com/dghilardi/pucli/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/dghilardi/pucli/actions/workflows/tests.yml)
+[![Crates.io version](https://img.shields.io/crates/v/pucli.svg)](https://crates.io/crates/pucli)
 
 ## Terminal demo
 
@@ -23,9 +13,17 @@ cargo install pucli
 
 ![Split terminal showing pucli publishing two order events and a subscriber printing them with jq](assets/terminal-demo.gif)
 
-Replay the [Asciinema recording](assets/terminal-demo.cast) from this repository with `asciinema play assets/terminal-demo.cast`.
+Open the [full-size GIF](assets/terminal-demo.gif) or replay the [Asciinema recording](assets/terminal-demo.cast) with `asciinema play assets/terminal-demo.cast`.
 
-To try it locally, start a standalone Pulsar broker and wait for its logs to say `messaging service is ready`.
+## Install
+
+```bash
+cargo install pucli
+```
+
+## Try it locally
+
+Start a standalone Pulsar broker and wait for its logs to say `messaging service is ready`.
 
 ```bash
 docker run --rm --name pucli-demo -p 127.0.0.1:6650:6650 \
