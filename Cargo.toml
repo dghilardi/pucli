@@ -1,6 +1,6 @@
 [package]
 name = "pucli"
-version = "0.7.1"
+version = "0.7.2"
 edition = "2021"
 authors = ["Davide Ghilardi <dghila@d71.dev>"]
 description = "Publish Apache Pulsar messages and pipe received payloads into shell commands."

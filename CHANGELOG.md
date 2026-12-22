@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.2] 2026-12-22
+
 ### Added
 
 - Project site and command reference, including a Docker quickstart.
