@@ -10,14 +10,14 @@ license = "MIT"
 readme = "README.md"
 
 [dependencies]
-env_logger = "^0.11.12"
+env_logger = "^0.11.13"
 log = "^0.4.35"
 uuid = { version = "^1.29.3", features = ["v4"] }
 
-ctrlc = { version = "3.5.3", features = ["termination"] }
+ctrlc = { version = "3.5.4", features = ["termination"] }
 
 anyhow = "^1.0.105"
 clap = { version = "^4.6.10", features = ["derive"] }
-tokio = { version = "^1.54.1", features = ["rt", "macros"] }
+tokio = { version = "^1.55.0", features = ["rt", "macros"] }
 futures = "^0.3.34"
 pulsar = { version = "6.9.1", default-features = false, features = ["compression", "tokio-runtime"] }
