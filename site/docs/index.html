@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install pucli, run a local Pulsar quickstart, and look up every publish and subscribe option.">
+  <title>pucli documentation — Quickstart and CLI reference</title>
+  <link rel="canonical" href="https://dghilardi.github.io/pucli/docs/">
+  <link rel="icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="wordmark" href="../">pucli<span>.</span></a>
+      <div class="nav-links">
+        <a href="./" aria-current="page">Documentation</a>
+        <a href="https://github.com/dghilardi/pucli">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="doc-intro">
+      <div class="wrap">
+        <h1>Documentation</h1>
+        <p>Run a local publish-and-subscribe demo, then look up options for your own Pulsar workflows.</p>
+      </div>
+    </div>
+
+    <div class="wrap doc-grid">
+      <nav class="doc-toc" aria-labelledby="contents">
+        <h2 id="contents">On this page</h2>
+        <ul>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="#connection">Connection</a></li>
+          <li><a href="#publish">Publish</a></li>
+          <li><a href="#subscribe">Subscribe</a></li>
+          <li><a href="#acknowledgments">Acknowledgments</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </nav>
+
+      <div class="docs">
+        <section id="install" aria-labelledby="install-title">
+          <h2 id="install-title">Install</h2>
+          <p>Install with Cargo and have the Protocol Buffers compiler (<code>protoc</code>) on your PATH. Prebuilt binaries are available on the <a href="https://github.com/dghilardi/pucli/releases">GitHub Releases page</a>.</p>
+          <div class="snippet" data-copy><pre tabindex="0"><code>cargo install pucli
+pucli --version</code></pre></div>
+        </section>
+
+        <section id="quickstart" aria-labelledby="quickstart-title">
+          <h2 id="quickstart-title">Quickstart</h2>
+          <p>Use Docker to run a local broker and <code>jq</code> to format the received JSON. Run each step in a separate terminal.</p>
+          <ol>
+            <li>
+              Start Pulsar and wait for <code>messaging service is ready</code> in its logs.
+              <div class="snippet" data-copy><pre tabindex="0"><code>docker run --rm --name pucli-demo -p 127.0.0.1:6650:6650 \
+  apachepulsar/pulsar:3.3.2 bin/pulsar standalone \
+  --advertised-address 127.0.0.1 --no-functions-worker</code></pre></div>
+            </li>
+            <li>
+              Start the subscriber on the <code>orders</code> topic.
+              <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s demo -- jq -c .</code></pre></div>
+            </li>
+            <li>
+              Publish an event to the same topic.
+              <div class="snippet" data-copy><pre tabindex="0"><code>pucli pub -t orders -m '{"id":101,"status":"created"}'</code></pre></div>
+            </li>
+          </ol>
+          <p>The subscriber prints <code>{"id":101,"status":"created"}</code>. Stop the subscriber and the foreground broker with <kbd>Ctrl</kbd>+<kbd>C</kbd> when you're done.</p>
+          <p><a href="../assets/terminal-demo.gif">Watch the terminal recording</a> or <a href="../assets/terminal-demo.cast" download>download the Asciinema cast</a>.</p>
+        </section>
+
+        <section id="connection" aria-labelledby="connection-title">
+          <h2 id="connection-title">Connection</h2>
+          <p>Put connection options before the subcommand. <code>-t</code> means token before <code>pub</code> or <code>sub</code>, and topic after it. Use the long options when combining them.</p>
+          <dl class="flags">
+            <div><dt><code>-a, --address &lt;ADDRESS&gt;</code></dt><dd>Broker URL. Defaults to <code>pulsar://127.0.0.1:6650</code>.</dd></div>
+            <div><dt><code>-t, --token &lt;TOKEN&gt;</code></dt><dd>Token for broker authentication.</dd></div>
+          </dl>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli --address pulsar://pulsar.example.com:6650 \
+  --token "$PULSAR_TOKEN" pub --topic orders --message 'hello'</code></pre></div>
+        </section>
+
+        <section id="publish" aria-labelledby="publish-title">
+          <h2 id="publish-title">Publish with <code>pub</code></h2>
+          <p>Send a single payload or read one payload per line from a file. The file takes precedence when you pass both inputs. Omitting both inputs or passing <code>--repeat 0</code> sends no messages.</p>
+          <p>Producers use Pulsar's <code>STRING</code> schema. JSON examples send JSON text, so the destination topic must accept the string schema.</p>
+          <dl class="flags">
+            <div><dt><code>-t, --topic &lt;TOPIC&gt;</code></dt><dd>Required destination topic. For example, <code>orders</code> or <code>persistent://public/default/orders</code>.</dd></div>
+            <div><dt><code>-m, --message &lt;MESSAGE&gt;</code></dt><dd>Single text payload.</dd></div>
+            <div><dt><code>-b, --bundle-file &lt;FILE&gt;</code></dt><dd>File containing one payload per line.</dd></div>
+            <div><dt><code>-r, --repeat &lt;N&gt;</code></dt><dd>Repeat the entire sequence <var>N</var> times. Defaults to 1.</dd></div>
+            <div><dt><code>-c, --connections &lt;N&gt;</code></dt><dd>Maximum number of producers in parallel. Defaults to 1.</dd></div>
+            <div><dt><code>--delay-ms &lt;MS&gt;</code></dt><dd>Base delivery delay in milliseconds. Defaults to 0.</dd></div>
+            <div><dt><code>--delay-step-ms &lt;MS&gt;</code></dt><dd>Extra delivery delay per message index, starting at zero for each producer. Defaults to 0.</dd></div>
+            <div><dt><code>-n, --name &lt;NAME&gt;</code></dt><dd>Prefix for producer names. Defaults to generated names.</dd></div>
+            <div><dt><code>--meta &lt;KEY=VALUE&gt;</code></dt><dd>Producer metadata. Repeat for multiple entries.</dd></div>
+          </dl>
+
+          <h3>Replay a sequence</h3>
+          <p>This sends the pair of events three times using up to two producers. Use one producer when the send order matters.</p>
+          <div class="snippet" data-copy><pre tabindex="0"><code>printf '%s\n' '{"id":101}' '{"id":102}' > orders.jsonl
+pucli pub -t orders -b orders.jsonl -r 3 -c 2</code></pre></div>
+
+          <h3>Stagger delivery</h3>
+          <p>Use a persistent topic and start a shared subscriber to see the delays. With one producer, these messages become eligible for delivery after approximately 2, 2.5 and 3 seconds. The broker schedules delivery as the producer sends. See <a href="https://pulsar.apache.org/docs/4.0.x/concepts-messaging/#delayed-message-delivery">Pulsar's delayed delivery documentation</a> for subscription support.</p>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t persistent://public/default/schedule -s demo --mode shared -- jq -c .</code></pre></div>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli pub -t persistent://public/default/schedule -m '{"status":"scheduled"}' -r 3 \
+  --delay-ms 2000 --delay-step-ms 500</code></pre></div>
+        </section>
+
+        <section id="subscribe" aria-labelledby="subscribe-title">
+          <h2 id="subscribe-title">Subscribe with <code>sub</code></h2>
+          <p>Pass each payload to the command's standard input. <code>pucli</code> runs the callback directly. To use shell syntax in a callback, invoke a shell explicitly. Use <code>--</code> before the callback and its arguments.</p>
+          <dl class="flags">
+            <div><dt><code>-t, --topic &lt;TOPIC&gt;</code></dt><dd>Required source topic.</dd></div>
+            <div><dt><code>-s, --subscription &lt;SUBSCRIPTION&gt;</code></dt><dd>Required subscription name.</dd></div>
+            <div><dt><code>-m, --mode &lt;MODE&gt;</code></dt><dd>Subscription mode. Defaults to <code>exclusive</code>.</dd></div>
+            <div><dt><code>-o, --once</code></dt><dd>Reuse one callback process. The default starts a process per message.</dd></div>
+            <div><dt><code>-n, --new-line</code></dt><dd>Append a newline after each payload. The default adds no separator.</dd></div>
+            <div><dt><code>--ephemeral</code></dt><dd>Create a non-durable subscription and unsubscribe on graceful shutdown.</dd></div>
+            <div><dt><code>--unsubscribe-on-exit</code></dt><dd>Explicitly unsubscribe on graceful shutdown.</dd></div>
+            <div><dt><code>--meta &lt;KEY=VALUE&gt;</code></dt><dd>Consumer metadata. Repeat for multiple entries.</dd></div>
+            <div><dt><code>&lt;COMMAND&gt;...</code></dt><dd>Required executable and any arguments. For example, <code>jq -r .status</code>.</dd></div>
+          </dl>
+
+          <h3>Choose a subscription mode</h3>
+          <dl class="flags">
+            <div><dt><code>exclusive</code></dt><dd>Allow a single consumer on the subscription.</dd></div>
+            <div><dt><code>shared</code></dt><dd>Distribute messages across consumers on the same subscription.</dd></div>
+            <div><dt><code>failover</code></dt><dd>Use an active consumer per partition or topic, with standby consumers.</dd></div>
+            <div><dt><code>key-shared</code></dt><dd>Route messages with the same key to the same consumer when using keyed producers.</dd></div>
+          </dl>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s workers --mode shared -- jq -c .</code></pre></div>
+
+          <h3>Keep a line-oriented command running</h3>
+          <p>Combine <code>--once</code> and <code>--new-line</code> so one process reads all payloads as separate lines.</p>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s stream --once --new-line -- cat</code></pre></div>
+          <p>For a temporary inspection, use a dedicated subscription name and <code>--ephemeral</code>.</p>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s inspect --ephemeral -- jq -c .</code></pre></div>
+        </section>
+
+        <section id="acknowledgments" aria-labelledby="ack-title">
+          <h2 id="ack-title">Acknowledgments</h2>
+          <p>By default, pucli acknowledges a message after writing its payload and waiting for the callback to exit. A nonzero callback exit code still leads to an acknowledgment.</p>
+          <p>With <code>--once</code>, it acknowledges after writing and flushing each payload to the shared process. An error in starting a per-message process, writing or flushing the payload, or waiting for the per-message process triggers a negative acknowledgment.</p>
+        </section>
+
+        <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+          <h2 id="troubleshooting-title">Troubleshooting</h2>
+          <ul>
+            <li><strong>No messages appear.</strong> Start the subscriber before publishing and check that both commands use the same broker and topic.</li>
+            <li><strong>Several payloads run together.</strong> Add <code>--new-line</code> when reusing one process for line-based input.</li>
+            <li><strong>The callback cannot be started.</strong> Check that its executable is on your PATH. Run the callback on its own with a sample payload.</li>
+          </ul>
+          <div class="snippet" data-copy><pre tabindex="0"><code>pucli --help
+pucli pub --help
+pucli sub --help</code></pre></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap footer">
+    <a class="wordmark" href="../">pucli<span>.</span></a>
+    <div class="nav-links">
+      <a href="https://crates.io/crates/pucli">crates.io</a>
+      <a href="https://github.com/dghilardi/pucli">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
