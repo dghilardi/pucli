@@ -3,9 +3,12 @@ name = "pucli"
 version = "0.7.1"
 edition = "2021"
 authors = ["Davide Ghilardi <dghila@d71.dev>"]
-description = "Simple pulsar cli"
-keywords = [ "pulsar", "cli", "tool" ]
+description = "Publish Apache Pulsar messages and pipe received payloads into shell commands."
+keywords = ["pulsar", "cli", "pubsub", "messaging"]
+categories = ["command-line-utilities"]
+homepage = "https://dghilardi.github.io/pucli/"
 repository = "https://github.com/dghilardi/pucli"
+documentation = "https://dghilardi.github.io/pucli/docs/"
 license = "MIT"
 readme = "README.md"
 
