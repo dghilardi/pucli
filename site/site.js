@@ -5,8 +5,13 @@ if (navigator.clipboard?.writeText) {
     const status = document.createElement("span");
     let resetTimer;
 
+    function setButtonLabel(label, action = label) {
+      button.textContent = label;
+      button.setAttribute("aria-label", `${action} ${block.dataset.copy}`);
+    }
+
     button.type = "button";
-    button.textContent = "Copy";
+    setButtonLabel("Copy");
     status.className = "visually-hidden";
     status.setAttribute("role", "status");
 
@@ -15,15 +20,15 @@ if (navigator.clipboard?.writeText) {
 
       try {
         await navigator.clipboard.writeText(code.textContent.trim());
-        button.textContent = "Copied";
+        setButtonLabel("Copied");
         status.textContent = "Command copied to clipboard.";
       } catch {
-        button.textContent = "Copy failed";
+        setButtonLabel("Copy failed", "Copy failed for");
         status.textContent = "Copy failed. Select and copy the command manually.";
       }
 
       resetTimer = setTimeout(() => {
-        button.textContent = "Copy";
+        setButtonLabel("Copy");
         status.textContent = "";
       }, 2400);
     });

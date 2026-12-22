@@ -6,7 +6,7 @@
   <meta name="description" content="Install pucli, run a local Pulsar quickstart, and look up every publish and subscribe option.">
   <title>pucli documentation — Quickstart and CLI reference</title>
   <link rel="canonical" href="https://dghilardi.github.io/pucli/docs/">
-  <link rel="icon" href="../assets/logo.png">
+  <link rel="icon" href="../media/favicon.webp" type="image/webp">
   <link rel="stylesheet" href="../styles.css">
   <script src="../site.js" defer></script>
 </head>
@@ -48,7 +48,7 @@
         <section id="install" aria-labelledby="install-title">
           <h2 id="install-title">Install</h2>
           <p>Install with Cargo and have the Protocol Buffers compiler (<code>protoc</code>) on your PATH. Prebuilt binaries are available on the <a href="https://github.com/dghilardi/pucli/releases">GitHub Releases page</a>.</p>
-          <div class="snippet" data-copy><pre tabindex="0"><code>cargo install pucli
+          <div class="snippet" data-copy="install and version commands"><pre tabindex="0"><code>cargo install pucli
 pucli --version</code></pre></div>
         </section>
 
@@ -58,17 +58,17 @@ pucli --version</code></pre></div>
           <ol>
             <li>
               Start Pulsar and wait for <code>messaging service is ready</code> in its logs.
-              <div class="snippet" data-copy><pre tabindex="0"><code>docker run --rm --name pucli-demo -p 127.0.0.1:6650:6650 \
+              <div class="snippet" data-copy="the Docker broker command"><pre tabindex="0"><code>docker run --rm --name pucli-demo -p 127.0.0.1:6650:6650 \
   apachepulsar/pulsar:3.3.2 bin/pulsar standalone \
   --advertised-address 127.0.0.1 --no-functions-worker</code></pre></div>
             </li>
             <li>
               Start the subscriber on the <code>orders</code> topic.
-              <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s demo -- jq -c .</code></pre></div>
+              <div class="snippet" data-copy="the quickstart subscribe command"><pre tabindex="0"><code>pucli sub -t orders -s demo -- jq -c .</code></pre></div>
             </li>
             <li>
               Publish an event to the same topic.
-              <div class="snippet" data-copy><pre tabindex="0"><code>pucli pub -t orders -m '{"id":101,"status":"created"}'</code></pre></div>
+              <div class="snippet" data-copy="the quickstart publish command"><pre tabindex="0"><code>pucli pub -t orders -m '{"id":101,"status":"created"}'</code></pre></div>
             </li>
           </ol>
           <p>The subscriber prints <code>{"id":101,"status":"created"}</code>. Stop the subscriber and the foreground broker with <kbd>Ctrl</kbd>+<kbd>C</kbd> when you're done.</p>
@@ -82,7 +82,7 @@ pucli --version</code></pre></div>
             <div><dt><code>-a, --address &lt;ADDRESS&gt;</code></dt><dd>Broker URL. Defaults to <code>pulsar://127.0.0.1:6650</code>.</dd></div>
             <div><dt><code>-t, --token &lt;TOKEN&gt;</code></dt><dd>Token for broker authentication.</dd></div>
           </dl>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli --address pulsar://pulsar.example.com:6650 \
+          <div class="snippet" data-copy="the authenticated publish command"><pre tabindex="0"><code>pucli --address pulsar://pulsar.example.com:6650 \
   --token "$PULSAR_TOKEN" pub --topic orders --message 'hello'</code></pre></div>
         </section>
 
@@ -104,13 +104,13 @@ pucli --version</code></pre></div>
 
           <h3>Replay a sequence</h3>
           <p>This sends the pair of events three times using up to two producers. Use one producer when the send order matters.</p>
-          <div class="snippet" data-copy><pre tabindex="0"><code>printf '%s\n' '{"id":101}' '{"id":102}' > orders.jsonl
+          <div class="snippet" data-copy="the replay commands"><pre tabindex="0"><code>printf '%s\n' '{"id":101}' '{"id":102}' > orders.jsonl
 pucli pub -t orders -b orders.jsonl -r 3 -c 2</code></pre></div>
 
           <h3>Stagger delivery</h3>
           <p>Use a persistent topic and start a shared subscriber to see the delays. With one producer, these messages become eligible for delivery after approximately 2, 2.5 and 3 seconds. The broker schedules delivery as the producer sends. See <a href="https://pulsar.apache.org/docs/4.0.x/concepts-messaging/#delayed-message-delivery">Pulsar's delayed delivery documentation</a> for subscription support.</p>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t persistent://public/default/schedule -s demo --mode shared -- jq -c .</code></pre></div>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli pub -t persistent://public/default/schedule -m '{"status":"scheduled"}' -r 3 \
+          <div class="snippet" data-copy="the delayed delivery subscribe command"><pre tabindex="0"><code>pucli sub -t persistent://public/default/schedule -s demo --mode shared -- jq -c .</code></pre></div>
+          <div class="snippet" data-copy="the delayed delivery publish command"><pre tabindex="0"><code>pucli pub -t persistent://public/default/schedule -m '{"status":"scheduled"}' -r 3 \
   --delay-ms 2000 --delay-step-ms 500</code></pre></div>
         </section>
 
@@ -136,13 +136,13 @@ pucli pub -t orders -b orders.jsonl -r 3 -c 2</code></pre></div>
             <div><dt><code>failover</code></dt><dd>Use an active consumer per partition or topic, with standby consumers.</dd></div>
             <div><dt><code>key-shared</code></dt><dd>Route messages with the same key to the same consumer when using keyed producers.</dd></div>
           </dl>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s workers --mode shared -- jq -c .</code></pre></div>
+          <div class="snippet" data-copy="the shared subscription command"><pre tabindex="0"><code>pucli sub -t orders -s workers --mode shared -- jq -c .</code></pre></div>
 
           <h3>Keep a line-oriented command running</h3>
           <p>Combine <code>--once</code> and <code>--new-line</code> so one process reads all payloads as separate lines.</p>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s stream --once --new-line -- cat</code></pre></div>
+          <div class="snippet" data-copy="the shared callback command"><pre tabindex="0"><code>pucli sub -t orders -s stream --once --new-line -- cat</code></pre></div>
           <p>For a temporary inspection, use a dedicated subscription name and <code>--ephemeral</code>.</p>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli sub -t orders -s inspect --ephemeral -- jq -c .</code></pre></div>
+          <div class="snippet" data-copy="the ephemeral subscription command"><pre tabindex="0"><code>pucli sub -t orders -s inspect --ephemeral -- jq -c .</code></pre></div>
         </section>
 
         <section id="acknowledgments" aria-labelledby="ack-title">
@@ -158,7 +158,7 @@ pucli pub -t orders -b orders.jsonl -r 3 -c 2</code></pre></div>
             <li><strong>Several payloads run together.</strong> Add <code>--new-line</code> when reusing one process for line-based input.</li>
             <li><strong>The callback cannot be started.</strong> Check that its executable is on your PATH. Run the callback on its own with a sample payload.</li>
           </ul>
-          <div class="snippet" data-copy><pre tabindex="0"><code>pucli --help
+          <div class="snippet" data-copy="the CLI help commands"><pre tabindex="0"><code>pucli --help
 pucli pub --help
 pucli sub --help</code></pre></div>
         </section>
