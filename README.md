@@ -7,7 +7,7 @@
 [![Tests](https://github.com/dghilardi/pucli/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/dghilardi/pucli/actions/workflows/tests.yml)
 [![Crates.io version](https://img.shields.io/crates/v/pucli.svg)](https://crates.io/crates/pucli)
 
-[Website and command reference](https://dghilardi.github.io/pucli/)
+[Website and command reference](https://d71.dev/pucli/)
 
 ## Terminal demo
 
